@@ -140,10 +140,10 @@ export const EXECUTION_MODE_LABELS: Record<ExecutionMode, string> = {
 };
 
 // Matches the backend's message DTO cap.
-export const ASSISTANT_MESSAGE_MAX_LENGTH = 5000;
+export const ASSISTANT_MESSAGE_MAX_LENGTH = 40_000;
 
 // The counter shows once a message gets this close to the cap.
-export const ASSISTANT_MESSAGE_COUNTER_FROM = 4000;
+export const ASSISTANT_MESSAGE_COUNTER_FROM = 32_000;
 
 export const ASSISTANT_RENDER_THROTTLE = 40;
 
