@@ -54,6 +54,8 @@ export const FIT_VIEW_OPTIONS = { maxZoom: 1 };
 
 export const SAVED_TOAST_DURATION = 4500;
 
+export const PUBLISHED_TOAST_DURATION = 5000;
+
 export const RUN_BAR_AUTO_HIDE_DELAY = 5000;
 
 export const EXECUTION_POLL_INTERVAL = 1000;

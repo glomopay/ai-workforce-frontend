@@ -8,6 +8,7 @@ import { IssuesErrorPanel } from './issues-error-panel';
 import { ProgressScanLine } from './progress-scan-line';
 import { PublishButton } from './publish-button';
 import { PublishStatus } from './publish-status';
+import { PublishedToast } from './published-toast';
 import { RunButton } from './run-button';
 import { SaveButton } from './save-button';
 import { SavedToast } from './saved-toast';
@@ -15,7 +16,7 @@ import { SaveErrorPanel } from './save-error-panel';
 import { SaveStatus } from './save-status';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 import { WorkflowViewTabs } from './workflow-view-tabs';
-import { SAVED_TOAST_DURATION } from '../constants/workflow-editor.constants';
+import { PUBLISHED_TOAST_DURATION, SAVED_TOAST_DURATION } from '../constants/workflow-editor.constants';
 import { useHasUnsavedChanges } from '../hooks/use-has-unsaved-changes';
 import { usePublishWorkflow } from '../hooks/use-publish-workflow';
 import { useSaveShortcut } from '../hooks/use-save-shortcut';
@@ -72,10 +73,18 @@ export const EditorTopBar: FC<EditorTopBarProps> = ({ workflowId }) => {
     else startRun(workflow.version.id);
   };
 
+  const publishVersion = (target: Workflow) =>
+    publish(target.version.id, {
+      onSuccess: () => {
+        const publishedAt = new Date();
+        toast.custom(() => <PublishedToast workflow={target} publishedAt={publishedAt} />, { duration: PUBLISHED_TOAST_DURATION });
+      },
+    });
+
   const publishGraph = () => {
     dismissRunError();
-    if (hasUnsavedChanges) saveGraph((saved) => publish(saved.version.id));
-    else publish(workflow.version.id);
+    if (hasUnsavedChanges) saveGraph(publishVersion);
+    else publishVersion(workflow);
   };
 
   useSaveShortcut(() => {
