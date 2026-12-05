@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useRefreshOnPermissionDenied } from './use-refresh-on-permission-denied';
 import { useShowSavedWorkflow } from './use-show-saved-workflow';
 import { useWorkflow } from './use-workflow';
 import { useWorkflowAssistant } from './use-workflow-assistant';
@@ -11,6 +12,7 @@ export const useRestoreVersion = (workflowId: string) => {
   const queryClient = useQueryClient();
   const workflow = useWorkflow(workflowId);
   const showWorkflow = useShowSavedWorkflow(workflowId, useWorkflowAssistant().setChanges);
+  const refreshOnPermissionDenied = useRefreshOnPermissionDenied(workflowId);
 
   return useMutation({
     mutationFn: async (versionId: string) => {
@@ -18,5 +20,6 @@ export const useRestoreVersion = (workflowId: string) => {
       return saveWorkflow(workflowId, { baseVersionId: workflow.version.id, nodes, connections });
     },
     onSuccess: showWorkflow,
+    onError: refreshOnPermissionDenied,
   });
 };

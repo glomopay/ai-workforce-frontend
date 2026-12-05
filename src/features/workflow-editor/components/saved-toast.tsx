@@ -2,12 +2,12 @@ import { FC } from 'react';
 
 import { SavedCheck } from './saved-check';
 import { SAVED_TOAST_DURATION } from '../constants/workflow-editor.constants';
-import { Workflow } from '../types/workflow-editor.types';
+import { WorkflowResponse } from '../types/workflow-editor.types';
 
 import { CornerMarks } from '@/shared/components/public';
 
 interface SavedToastProps {
-  workflow: Workflow;
+  workflow: WorkflowResponse;
 }
 
 export const SavedToast: FC<SavedToastProps> = ({ workflow: { name, version } }) => (

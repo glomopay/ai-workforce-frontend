@@ -34,3 +34,30 @@ export const WORKFLOWS_ENDPOINT = '/workflows';
 export const WORKFLOWS_QUERY_KEYS = {
   LIST: ['workflows', 'list'],
 } as const;
+
+export const WORKFLOW_PERMISSIONS = {
+  READ: 'workflow:read',
+  UPDATE: 'workflow:update',
+  EXECUTE: 'workflow:execute',
+  ACTIVATE: 'workflow:activate',
+  SHARE: 'workflow:share',
+  TRANSFER: 'workflow:transfer',
+} as const;
+
+export const WORKFLOW_ROLE_LABELS = {
+  OWNER: 'Owner',
+  EDITOR: 'Editor',
+  VIEWER: 'Viewer',
+} as const;
+
+export const WORKFLOW_OWNERSHIP_FILTERS = {
+  all: 'All',
+  mine: 'Owned by you',
+  shared: 'Shared with you',
+} as const;
+
+export const EMPTY_FILTER_MESSAGES = {
+  all: '',
+  mine: 'You don’t own any workflows yet. Workflows you create, or that are transferred to you, show up here.',
+  shared: 'Nothing is shared with you yet. When someone adds you to a workflow, it shows up here and you get a Slack DM.',
+};

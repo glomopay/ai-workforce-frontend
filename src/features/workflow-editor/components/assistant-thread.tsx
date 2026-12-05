@@ -14,7 +14,8 @@ import { ScrollArea } from '@/shared/components/ui/scroll-area';
 
 interface AssistantThreadProps {
   workflowId: string;
-  onPickPrompt: (prompt: string) => void;
+  // Left out for people who can't send messages: they read the history only.
+  onPickPrompt?: (prompt: string) => void;
 }
 
 export const AssistantThread: FC<AssistantThreadProps> = ({ workflowId, onPickPrompt }) => {

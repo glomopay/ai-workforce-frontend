@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useRefreshOnPermissionDenied } from './use-refresh-on-permission-denied';
 import { useWorkflowRun } from './use-workflow-run';
 import { startExecution } from '../apis/workflow-editor.api';
 import { executionQueryOptions } from '../apis/workflow-editor.queries';
@@ -9,6 +10,7 @@ import { WorkflowHasIssuesError } from '../errors/workflow-has-issues.error';
 export const useStartExecution = (workflowId: string) => {
   const queryClient = useQueryClient();
   const { setExecutionId, setIssues } = useWorkflowRun();
+  const refreshOnPermissionDenied = useRefreshOnPermissionDenied(workflowId);
 
   return useMutation({
     mutationFn: (versionId: string) => startExecution(workflowId, versionId),
@@ -23,6 +25,7 @@ export const useStartExecution = (workflowId: string) => {
     },
     onError: (error) => {
       if (error instanceof WorkflowHasIssuesError) setIssues(error.messages);
+      refreshOnPermissionDenied(error);
     },
   });
 };

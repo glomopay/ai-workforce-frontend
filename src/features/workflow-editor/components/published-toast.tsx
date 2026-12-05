@@ -2,12 +2,12 @@ import { FC } from 'react';
 
 import { PublishedSignal } from './published-signal';
 import { PUBLISHED_TOAST_DURATION } from '../constants/workflow-editor.constants';
-import { Workflow } from '../types/workflow-editor.types';
+import { WorkflowResponse } from '../types/workflow-editor.types';
 
 import { CornerMarks } from '@/shared/components/public';
 
 interface PublishedToastProps {
-  workflow: Workflow;
+  workflow: WorkflowResponse;
   publishedAt: Date;
 }
 

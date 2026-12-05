@@ -1,5 +1,7 @@
 import { Edge, Node } from '@xyflow/react';
 
+import { WorkflowPermission, WorkflowPerson, WorkflowRole } from '@/features/workflows/public';
+
 export type WorkflowPortKind = 'main';
 
 export interface WorkflowPort {
@@ -99,7 +101,17 @@ export interface WorkflowVersion extends WorkflowGraph {
   createdAt: string;
 }
 
-export interface Workflow {
+// A credential the latest version uses. `usable: false` means it is someone else's, so the caller can't run with it.
+export interface WorkflowCredentialRef {
+  id: string;
+  type: string;
+  name: string;
+  ownerName: string;
+  usable: boolean;
+}
+
+// Mutations answer with this; only GET /workflows/:id adds `credentials`.
+export interface WorkflowResponse {
   id: string;
   name: string;
   description: string | null;
@@ -108,6 +120,19 @@ export interface Workflow {
   createdAt: string;
   updatedAt: string;
   version: WorkflowVersion;
+  role: WorkflowRole;
+  permissions: WorkflowPermission[];
+  owner: WorkflowPerson;
+  activatedBy: WorkflowPerson | null;
+}
+
+export interface Workflow extends WorkflowResponse {
+  credentials: WorkflowCredentialRef[];
+}
+
+export interface LockedNode {
+  nodeId: string;
+  nodeName: string;
 }
 
 export interface SaveWorkflowInput extends WorkflowGraph {
@@ -123,9 +148,16 @@ export type WorkflowErrorResponse =
   | {
       statusCode: number;
       message: string;
-      errorCode: 'WORKFLOW_NOT_FOUND' | 'WORKFLOW_VERSION_CONFLICT' | 'WORKFLOW_VERSION_NOT_FOUND' | 'WORKFLOW_CREDENTIAL_NOT_FOUND';
+      errorCode:
+        | 'WORKFLOW_NOT_FOUND'
+        | 'WORKFLOW_VERSION_CONFLICT'
+        | 'WORKFLOW_VERSION_NOT_FOUND'
+        | 'WORKFLOW_CREDENTIAL_NOT_FOUND'
+        | 'WORKFLOW_PERMISSION_DENIED'
+        | 'WORKFLOW_CREDENTIAL_NEEDS_RECONNECT';
     }
-  | { statusCode: number; message: string; errorCode: 'INVALID_WORKFLOW_GRAPH' | 'WORKFLOW_HAS_ISSUES'; errors: string[] };
+  | { statusCode: number; message: string; errorCode: 'INVALID_WORKFLOW_GRAPH' | 'WORKFLOW_HAS_ISSUES'; errors: string[] }
+  | { statusCode: number; message: string; errorCode: 'WORKFLOW_CREDENTIALS_NOT_USABLE'; nodes: LockedNode[] };
 
 export interface ValidationErrorResponse {
   message: string;

@@ -17,6 +17,7 @@ export default defineConfig({
       '/workflow-credentials': 'http://localhost:51515',
       '/workflow-credential-types': 'http://localhost:51515',
       '/artifacts': 'http://localhost:51515',
+      '/users': 'http://localhost:51515',
       '/workflows': {
         target: 'http://localhost:51515',
         bypass: (req) => (req.headers.accept?.includes('text/html') ? req.url : undefined),

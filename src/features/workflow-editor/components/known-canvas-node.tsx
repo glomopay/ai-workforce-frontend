@@ -6,11 +6,14 @@ import { NodeIssuesBadge } from './node-issues-badge';
 import { NodePortHandles } from './node-port-handles';
 import { NodeRunIndicator } from './node-run-indicator';
 import { NodeTypeIcon } from './node-type-icon';
+import { SealedNodeField } from './sealed-node-field';
 import { useMissingLabels } from '../hooks/use-missing-labels';
+import { useRouteWorkflow } from '../hooks/use-route-workflow';
 import { useWorkflowNodeTypes } from '../hooks/use-workflow-node-types';
 import { useWorkflowRun } from '../hooks/use-workflow-run';
 import { CanvasNode } from '../types/workflow-editor.types';
 import { findNodeType } from '../utils/find-node-type';
+import { findLockedCredential } from '../utils/locked-credentials';
 import { isIssueForNode } from '../utils/run-issues';
 
 import { cn } from '@/shared/utils/cn';
@@ -19,6 +22,7 @@ export const KnownCanvasNode: FC<NodeProps<CanvasNode>> = ({ id, data, selected 
   const nodeType = findNodeType(useWorkflowNodeTypes(), data.type, data.typeVersion);
   const missingLabels = useMissingLabels(nodeType, data);
   const isRunBlocked = useWorkflowRun().issues.some((issue) => isIssueForNode(issue, data.name));
+  const lockedCredential = findLockedCredential(data.credentials, useRouteWorkflow().credentials);
 
   return (
     <div className='animate-in fade-in zoom-in-90 flex w-24 flex-col items-center duration-300'>
@@ -30,6 +34,10 @@ export const KnownCanvasNode: FC<NodeProps<CanvasNode>> = ({ id, data, selected 
           isRunBlocked && 'border-destructive shadow-destructive/40',
         )}>
         <NodeTypeIcon icon={nodeType.icon} className='text-primary-soft size-9 drop-shadow-[0_0_10px_var(--primary)]' />
+        {lockedCredential && <SealedNodeField credential={lockedCredential} />}
+        {isRunBlocked && (
+          <span className='border-destructive animate-ring-burst pointer-events-none absolute inset-0 rounded-[inherit] border [animation-duration:1.6s] [animation-iteration-count:infinite]' />
+        )}
         <NodePortHandles type='target' count={nodeType.inputs.length} labels={nodeType.inputs.map(({ name }) => name)} />
         <NodePortHandles type='source' count={nodeType.outputs.length} labels={nodeType.outputs.map(({ name }) => name)} />
         <NodeChangeMarker nodeId={id} />

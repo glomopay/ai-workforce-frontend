@@ -19,7 +19,7 @@ server {
     return 200 "ok\n";
   }
 
-  location ~ ^/(auth|workflow-node-types|workflow-executions|workflow-credentials|workflow-credential-types|artifacts)(/|$) {
+  location ~ ^/(auth|workflow-node-types|workflow-executions|workflow-credentials|workflow-credential-types|artifacts|users)(/|$) {
     proxy_pass $backend;
   }
 

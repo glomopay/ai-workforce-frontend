@@ -1,15 +1,17 @@
 import { WORKFLOW_EDITOR_ENDPOINTS } from '../constants/workflow-editor.constants';
+import { CredentialNeedsReconnectError } from '../errors/credential-needs-reconnect.error';
+import { CredentialsNotUsableError } from '../errors/credentials-not-usable.error';
 import { ExecutionNotFoundError } from '../errors/execution-not-found.error';
 import { InvalidWorkflowError } from '../errors/invalid-workflow.error';
 import { WorkflowConflictError } from '../errors/workflow-conflict.error';
 import { WorkflowHasIssuesError } from '../errors/workflow-has-issues.error';
-import { WorkflowNotFoundError } from '../errors/workflow-not-found.error';
 import {
   SaveWorkflowInput,
   UpdateWorkflowInput,
   ValidationErrorResponse,
   Workflow,
   WorkflowErrorResponse,
+  WorkflowResponse,
   WorkflowNodeType,
   WorkflowVersion,
 } from '../types/workflow-editor.types';
@@ -23,7 +25,7 @@ import {
 import { AssistantMessage } from '../types/workflow-assistant.types';
 import { toExecutionsSearchParams } from '../utils/execution-filters';
 
-import { ValidationError } from '@/features/workflows/public';
+import { ValidationError, WorkflowNotFoundError, WorkflowPermissionDeniedError } from '@/features/workflows/public';
 
 export const throwWorkflowError = async (response: Response, request: string): Promise<never> => {
   const body: WorkflowErrorResponse = await response.json();
@@ -31,6 +33,9 @@ export const throwWorkflowError = async (response: Response, request: string): P
   if (body.errorCode === 'WORKFLOW_VERSION_CONFLICT') throw new WorkflowConflictError();
   if (body.errorCode === 'INVALID_WORKFLOW_GRAPH') throw new InvalidWorkflowError(body.errors);
   if (body.errorCode === 'WORKFLOW_HAS_ISSUES') throw new WorkflowHasIssuesError(body.errors);
+  if (body.errorCode === 'WORKFLOW_PERMISSION_DENIED') throw new WorkflowPermissionDeniedError();
+  if (body.errorCode === 'WORKFLOW_CREDENTIALS_NOT_USABLE') throw new CredentialsNotUsableError(body.nodes);
+  if (body.errorCode === 'WORKFLOW_CREDENTIAL_NEEDS_RECONNECT') throw new CredentialNeedsReconnectError(body.message);
   if (body.errorCode === 'WORKFLOW_VERSION_NOT_FOUND') throw new Error('This version no longer exists. Reload the workflow and try again.');
   if (body.errorCode === 'WORKFLOW_CREDENTIAL_NOT_FOUND')
     throw new Error('A node uses an account that was deleted or isn’t yours. Pick another one in its node panel.');
@@ -46,7 +51,7 @@ export const fetchWorkflow = async (workflowId: string): Promise<Workflow> => {
 };
 
 // Each save creates a version; PATCH /workflows/:id only edits the name and description and ignores a graph.
-export const saveWorkflow = async (workflowId: string, input: SaveWorkflowInput): Promise<Workflow> => {
+export const saveWorkflow = async (workflowId: string, input: SaveWorkflowInput): Promise<WorkflowResponse> => {
   const url = WORKFLOW_EDITOR_ENDPOINTS.VERSIONS(workflowId);
   const response = await fetch(url, {
     method: 'POST',
@@ -64,7 +69,7 @@ export const saveWorkflow = async (workflowId: string, input: SaveWorkflowInput)
   return response.json();
 };
 
-export const updateWorkflow = async (workflowId: string, input: UpdateWorkflowInput): Promise<Workflow> => {
+export const updateWorkflow = async (workflowId: string, input: UpdateWorkflowInput): Promise<WorkflowResponse> => {
   const url = WORKFLOW_EDITOR_ENDPOINTS.WORKFLOW(workflowId);
   const response = await fetch(url, {
     method: 'PATCH',
@@ -77,7 +82,7 @@ export const updateWorkflow = async (workflowId: string, input: UpdateWorkflowIn
   return response.json();
 };
 
-export const publishWorkflow = async (workflowId: string, versionId: string): Promise<Workflow> => {
+export const publishWorkflow = async (workflowId: string, versionId: string): Promise<WorkflowResponse> => {
   const url = WORKFLOW_EDITOR_ENDPOINTS.ACTIVATE(workflowId);
   const response = await fetch(url, {
     method: 'POST',
@@ -89,7 +94,7 @@ export const publishWorkflow = async (workflowId: string, versionId: string): Pr
   return response.json();
 };
 
-export const deactivateWorkflow = async (workflowId: string): Promise<Workflow> => {
+export const deactivateWorkflow = async (workflowId: string): Promise<WorkflowResponse> => {
   const url = WORKFLOW_EDITOR_ENDPOINTS.DEACTIVATE(workflowId);
   const response = await fetch(url, { method: 'POST', credentials: 'include' });
   if (!response.ok) await throwWorkflowError(response, `POST ${url}`);

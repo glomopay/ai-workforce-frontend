@@ -7,7 +7,7 @@ import {
   WORKFLOW_EDITOR_QUERY_KEYS,
 } from '../constants/workflow-editor.constants';
 import { ExecutionNotFoundError } from '../errors/execution-not-found.error';
-import { WorkflowNotFoundError } from '../errors/workflow-not-found.error';
+import { WorkflowNotFoundError } from '@/features/workflows/public';
 import {
   fetchAssistantMessages,
   fetchExecution,

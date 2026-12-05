@@ -168,3 +168,15 @@ export const ASSISTANT_STARTER_PROMPTS = {
 
 // How close to the bottom, in pixels, the assistant thread still counts as following new output.
 export const STICK_TO_BOTTOM_THRESHOLD = 48;
+
+export const ACCESS_TOAST_DURATION = 8000;
+
+export const DEACTIVATED_TOAST_DURATION = 9000;
+
+// The canvas flies to each node that blocks a run, holding on it this long before the next.
+export const FLY_TO_NODE_DURATION = 700;
+
+export const FLY_TO_NODE_HOLD = 900;
+
+// Past this many, the canvas visits the first few and then frames them all, so a big fan-out doesn't fly for minutes.
+export const FLY_TO_NODE_LIMIT = 3;

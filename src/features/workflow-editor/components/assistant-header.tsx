@@ -10,9 +10,10 @@ import { cn } from '@/shared/utils/cn';
 
 interface AssistantHeaderProps {
   workflowId: string;
+  canClear: boolean;
 }
 
-export const AssistantHeader: FC<AssistantHeaderProps> = ({ workflowId }) => {
+export const AssistantHeader: FC<AssistantHeaderProps> = ({ workflowId, canClear }) => {
   const { setIsOpen } = useWorkflowAssistant();
   const { messages, status, isBusy } = useAssistantChat();
   const turns = messages.filter(({ role }) => role === 'user').length;
@@ -21,7 +22,7 @@ export const AssistantHeader: FC<AssistantHeaderProps> = ({ workflowId }) => {
     <header className='relative flex flex-col gap-3 border-b px-4 pt-4 pb-3'>
       <div className='flex items-center gap-2'>
         <span className='text-primary-soft flex-1 font-mono text-[10px] tracking-widest uppercase'>Workflow assistant</span>
-        <ClearAssistantDialog workflowId={workflowId} disabled={isBusy || !messages.length} />
+        {canClear && <ClearAssistantDialog workflowId={workflowId} disabled={isBusy || !messages.length} />}
         <Button variant='ghost' size='icon-xs' aria-label='Close assistant' onClick={() => setIsOpen(false)}>
           <X />
         </Button>

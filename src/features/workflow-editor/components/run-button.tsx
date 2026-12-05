@@ -1,6 +1,8 @@
 import { FC } from 'react';
 import { Play } from 'lucide-react';
 
+import { LockedBadge } from './locked-badge';
+
 import { PulseSpinner } from '@/shared/components/public';
 import { Button } from '@/shared/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
@@ -10,17 +12,18 @@ interface RunButtonProps {
   disabled: boolean;
   disabledReason?: string;
   isRunning: boolean;
+  lockedCount: number;
   onClick: () => void;
 }
 
-export const RunButton: FC<RunButtonProps> = ({ disabled, disabledReason, isRunning, onClick }) => {
+export const RunButton: FC<RunButtonProps> = ({ disabled, disabledReason, isRunning, lockedCount, onClick }) => {
   const button = (
     <Button
       variant='outline'
       disabled={disabled}
       aria-busy={isRunning}
       onClick={onClick}
-      className={cn('border-primary-soft/40 min-w-24', isRunning && 'border-beam before:[animation-duration:1.2s] disabled:opacity-100')}>
+      className={cn('border-primary-soft/40 relative min-w-24', isRunning && 'border-beam before:[animation-duration:1.2s] disabled:opacity-100')}>
       {isRunning ? (
         <>
           <PulseSpinner />
@@ -32,6 +35,7 @@ export const RunButton: FC<RunButtonProps> = ({ disabled, disabledReason, isRunn
           Run
         </>
       )}
+      {lockedCount > 0 && <LockedBadge count={lockedCount} />}
     </Button>
   );
   if (!disabledReason) return button;

@@ -11,8 +11,11 @@ import { useIsAssistantBusy } from '../hooks/use-is-assistant-busy';
 import { useNodeDrop } from '../hooks/use-node-drop';
 import { useOAuth2Return } from '../hooks/use-oauth2-return';
 import { useWorkflow } from '../hooks/use-workflow';
+import { useWorkflowCan } from '../hooks/use-workflow-can';
 import { useWorkflowNodeTypes } from '../hooks/use-workflow-node-types';
 import { toCanvasEdges, toCanvasNodes } from '../utils/workflow-graph';
+
+import { WORKFLOW_PERMISSIONS } from '@/features/workflows/public';
 
 const DELETE_KEYS = ['Backspace', 'Delete'];
 
@@ -27,10 +30,12 @@ export const WorkflowCanvas: FC<WorkflowCanvasProps> = ({ workflowId }) => {
   const { isValidConnection, onConnectEnd } = useConnectionRules();
   const { onDragOver, onDrop } = useNodeDrop();
   const isAssistantBusy = useIsAssistantBusy();
+  const canUpdate = useWorkflowCan(workflowId, WORKFLOW_PERMISSIONS.UPDATE);
   useOAuth2Return(workflowId);
 
+  // Without update access nodes can still be selected, so their settings and run data stay inspectable.
   return (
-    <div className='bg-canvas-glow relative flex-1' onDragOver={onDragOver} onDrop={onDrop}>
+    <div className='bg-canvas-glow relative flex-1' onDragOver={canUpdate ? onDragOver : undefined} onDrop={canUpdate ? onDrop : undefined}>
       <ReactFlow
         colorMode='dark'
         nodeTypes={CANVAS_NODE_TYPES}
@@ -40,14 +45,16 @@ export const WorkflowCanvas: FC<WorkflowCanvasProps> = ({ workflowId }) => {
         defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
         isValidConnection={isValidConnection}
         onConnectEnd={onConnectEnd}
-        deleteKeyCode={isAssistantBusy ? null : DELETE_KEYS}
+        nodesDraggable={canUpdate}
+        nodesConnectable={canUpdate}
+        deleteKeyCode={isAssistantBusy || !canUpdate ? null : DELETE_KEYS}
         fitView
         fitViewOptions={FIT_VIEW_OPTIONS}
         proOptions={PRO_OPTIONS}>
         <Background variant={BackgroundVariant.Dots} gap={16} />
         <CanvasControls />
       </ReactFlow>
-      {isEmpty && <CanvasEmptyHint />}
+      {isEmpty && <CanvasEmptyHint canEdit={canUpdate} />}
       <RunBar />
     </div>
   );

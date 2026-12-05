@@ -6,7 +6,7 @@ import { AssistantStarterPrompt } from './assistant-starter-prompt';
 import { ASSISTANT_STARTER_PROMPTS } from '../constants/workflow-editor.constants';
 
 interface AssistantEmptyStateProps {
-  onPick: (prompt: string) => void;
+  onPick?: (prompt: string) => void;
 }
 
 export const AssistantEmptyState: FC<AssistantEmptyStateProps> = ({ onPick }) => {
@@ -25,14 +25,17 @@ export const AssistantEmptyState: FC<AssistantEmptyStateProps> = ({ onPick }) =>
         </span>
       </h2>
       <p className='text-muted-foreground animate-in fade-in slide-in-from-bottom-2 fill-mode-both mt-2 text-xs leading-relaxed delay-300 duration-500'>
-        I add, connect and configure nodes on this canvas. Each reply that changes something saves a new version you can restore. I never run or
-        publish the workflow.
+        {onPick
+          ? 'I add, connect and configure nodes on this canvas. Each reply that changes something saves a new version you can restore. I never run or publish the workflow.'
+          : 'No conversation yet. When editors ask me to change this workflow, the thread shows up here for you to read.'}
       </p>
-      <div className='mt-6 flex w-full flex-col gap-2'>
-        {prompts.map((prompt, index) => (
-          <AssistantStarterPrompt key={prompt} index={index} prompt={prompt} onPick={onPick} />
-        ))}
-      </div>
+      {onPick && (
+        <div className='mt-6 flex w-full flex-col gap-2'>
+          {prompts.map((prompt, index) => (
+            <AssistantStarterPrompt key={prompt} index={index} prompt={prompt} onPick={onPick} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

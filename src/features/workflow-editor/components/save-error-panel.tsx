@@ -4,6 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import { EditorAlert } from './editor-alert';
 import { InvalidWorkflowError } from '../errors/invalid-workflow.error';
 import { WorkflowConflictError } from '../errors/workflow-conflict.error';
+import { WorkflowHasIssuesError } from '../errors/workflow-has-issues.error';
 import { useReloadWorkflow } from '../hooks/use-reload-workflow';
 
 import { Button } from '@/shared/components/ui/button';
@@ -16,11 +17,11 @@ interface SaveErrorPanelProps {
 
 export const SaveErrorPanel: FC<SaveErrorPanelProps> = ({ workflowId, error, onReloaded }) => {
   const { mutate: reload, isPending } = useReloadWorkflow(workflowId);
-  const messages = error instanceof InvalidWorkflowError ? error.messages : [error.message];
+  const messages = error instanceof InvalidWorkflowError || error instanceof WorkflowHasIssuesError ? error.messages : [error.message];
 
   return (
     <EditorAlert title={error instanceof WorkflowConflictError ? 'Saved elsewhere' : 'Not saved'}>
-      <ul className='flex flex-col gap-1 text-xs leading-snug'>
+      <ul className='-mr-2 flex max-h-72 flex-col gap-1 overflow-y-auto pr-2 text-xs leading-snug'>
         {messages.map((message) => (
           <li key={message}>{message}</li>
         ))}

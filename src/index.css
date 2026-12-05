@@ -172,6 +172,12 @@
   --animate-change-flash: change-flash 6s ease-out both;
   --animate-sweep-x: sweep-x 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   --animate-shimmer-y: shimmer-y 2.4s ease-in-out infinite;
+  --animate-orbit: spin 60s linear infinite;
+  --animate-orbit-reverse: spin 60s linear infinite reverse;
+  --animate-flash: change-flash 2.4s ease-out both;
+  --animate-power-down: power-down 1.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-shockwave: shockwave 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-seal: seal 3.6s ease-in-out infinite;
 
   @keyframes scan {
     from {
@@ -298,6 +304,40 @@
     }
   }
 
+  /* A live dot flares, then collapses to nothing: something that was running just stopped. */
+  @keyframes power-down {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    18% {
+      transform: scale(1.9);
+      opacity: 1;
+    }
+    to {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes shockwave {
+    from {
+      transform: scale(0.4);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(5);
+      opacity: 0;
+    }
+  }
+
+  /* A force field over a credential-locked node: it shimmers in and out without ever going away. */
+  @keyframes seal {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
   @keyframes drain {
     from {
       transform: scaleX(1);
@@ -339,10 +379,37 @@
   }
 }
 
+/* The share surface's member list commits as a view transition: rows glide, the owner's crown travels slowly enough to follow. */
+::view-transition-group(.member) {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-group(.owner-crown) {
+  animation-duration: 1100ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-new(.owner-crown) {
+  filter: drop-shadow(0 0 10px var(--primary-soft));
+}
+
+/* Only the named pieces move; the rest of the page swaps without a cross-fade. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }

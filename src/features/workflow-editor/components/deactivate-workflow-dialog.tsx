@@ -4,6 +4,7 @@ import { PowerOff } from 'lucide-react';
 import { useDeactivateWorkflow } from '../hooks/use-deactivate-workflow';
 
 import { PulseSpinner } from '@/shared/components/public';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
@@ -27,12 +28,18 @@ export const DeactivateWorkflowDialog: FC<DeactivateWorkflowDialogProps> = ({ wo
 
   return (
     <Dialog open={open} onOpenChange={(next) => !isPending && setOpen(next)}>
-      <DialogTrigger asChild>
-        <Button variant='ghost' className='text-muted-foreground hover:text-destructive'>
-          <PowerOff />
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>
+            <Button variant='ghost' size='icon' aria-label='Deactivate' className='text-muted-foreground hover:text-destructive'>
+              <PowerOff />
+            </Button>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent side='bottom' sideOffset={6}>
           Deactivate
-        </Button>
-      </DialogTrigger>
+        </TooltipContent>
+      </Tooltip>
       <DialogContent showCloseButton={!isPending}>
         <DialogHeader>
           <span className='text-destructive font-mono text-[10px] tracking-widest uppercase'>Deactivate workflow</span>

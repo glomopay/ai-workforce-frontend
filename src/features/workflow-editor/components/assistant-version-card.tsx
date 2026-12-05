@@ -5,9 +5,11 @@ import { RestoreVersionDialog } from './restore-version-dialog';
 import { VersionThumbnail } from './version-thumbnail';
 import { VersionThumbnailLoading } from './version-thumbnail-loading';
 import { useWorkflow } from '../hooks/use-workflow';
+import { useWorkflowCan } from '../hooks/use-workflow-can';
 import { AssistantOperation } from '../types/workflow-assistant.types';
 import { summarizeOperations } from '../utils/assistant-operations';
 
+import { WORKFLOW_PERMISSIONS } from '@/features/workflows/public';
 import { cn } from '@/shared/utils/cn';
 
 interface AssistantVersionCardProps {
@@ -19,6 +21,7 @@ interface AssistantVersionCardProps {
 
 export const AssistantVersionCard: FC<AssistantVersionCardProps> = ({ workflowId, versionId, number, operations }) => {
   const isOnCanvas = useWorkflow(workflowId).version.id === versionId;
+  const canRestore = useWorkflowCan(workflowId, WORKFLOW_PERMISSIONS.UPDATE);
 
   return (
     <div
@@ -39,7 +42,7 @@ export const AssistantVersionCard: FC<AssistantVersionCardProps> = ({ workflowId
               On canvas
             </span>
           ) : (
-            <RestoreVersionDialog workflowId={workflowId} versionId={versionId} number={number} />
+            canRestore && <RestoreVersionDialog workflowId={workflowId} versionId={versionId} number={number} />
           )}
         </div>
       </div>

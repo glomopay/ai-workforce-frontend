@@ -3,8 +3,10 @@ import { Pencil } from 'lucide-react';
 
 import { WorkflowDetailsForm } from './workflow-details-form';
 import { useWorkflow } from '../hooks/use-workflow';
+import { useWorkflowCan } from '../hooks/use-workflow-can';
 
 import { Button } from '@/shared/components/ui/button';
+import { WORKFLOW_PERMISSIONS } from '@/features/workflows/public';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 
 interface WorkflowDetailsPopoverProps {
@@ -14,6 +16,17 @@ interface WorkflowDetailsPopoverProps {
 export const WorkflowDetailsPopover: FC<WorkflowDetailsPopoverProps> = ({ workflowId }) => {
   const [open, setOpen] = useState(false);
   const { name, description } = useWorkflow(workflowId);
+  const canUpdate = useWorkflowCan(workflowId, WORKFLOW_PERMISSIONS.UPDATE);
+
+  if (!canUpdate)
+    return (
+      <div className='flex flex-col'>
+        <span className='text-muted-foreground font-mono text-[10px] tracking-widest uppercase'>Workflow</span>
+        <h1 className='max-w-72 truncate py-0.5 text-sm font-semibold tracking-tight' title={description || undefined}>
+          {name}
+        </h1>
+      </div>
+    );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

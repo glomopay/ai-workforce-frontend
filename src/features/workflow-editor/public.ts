@@ -10,6 +10,7 @@ export const ExecutionReplayPage = lazy(() =>
 export { ExecutionsPage } from './pages/executions-page';
 export { ExecutionsIndexPage } from './pages/executions-index-page';
 export { WorkflowNotFoundPage } from './pages/workflow-not-found-page';
+export { WorkflowAccessLayout } from './components/workflow-access-layout';
 export { ExecutionNotFoundPane } from './components/execution-not-found-pane';
 export { ExecutionReplayLoading } from './components/execution-replay-loading';
 export { ExecutionNotFoundError } from './errors/execution-not-found.error';
